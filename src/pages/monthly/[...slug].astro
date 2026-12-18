@@ -1,66 +1,53 @@
 ---
 import { getCollection, render } from 'astro:content';
-import Layout from '../../layouts/main.astro';
-import { Typography } from '../../components/Typography';
-import type { GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import MainLayout from '@/layouts/main.astro';
+import { DocumentShell } from '@/components/DocumentShell';
+import { monthlySource } from '@/lib/source';
+import { collectionMeta, formatDate } from '@/lib/content';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const monthlyArticles = await getCollection('monthly');
-  
-  return monthlyArticles
-    .filter((article: CollectionEntry<'monthly'>) => !article.id.includes('README'))
-    .map((article: CollectionEntry<'monthly'>) => ({
-      params: { slug: article.id.replace(/\.(md|mdx)$/, '') },
-      props: { article },
-    }));
-}
+  const entries = await getCollection('monthly');
+  return entries
+    .filter((entry) => !entry.id.includes('README') && !entry.data.draft)
+    .map((entry) => ({ params: { slug: entry.id.replace(/\.(md|mdx)$/, '') }, props: { entry } }));
+};
 
-interface Props {
-  article: CollectionEntry<'monthly'>;
-}
-
-const { article } = Astro.props;
-const { Content } = await render(article);
-
-const formattedDate = article.data.pubDate?.toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+interface Props { entry: CollectionEntry<'monthly'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { toc } = await monthlySource.getPage(entry.id.replace(/\.(md|mdx)$/, '').split('/'))!.data.load();
+const hasDocumentTitle = /^#\s+/m.test(entry.body ?? '');
+const authors = entry.data.authors?.length ? entry.data.authors : [entry.data.author ?? 'PECommunity'];
+const meta = [
+  formatDate(entry.data.pubDate),
+  entry.data.editors?.length ? `编辑 ${entry.data.editors.join('、')}` : undefined,
+  entry.data.reviewers?.length ? `审校 ${entry.data.reviewers.join('、')}` : undefined,
+].filter((value): value is string => Boolean(value));
 ---
 
-<Layout title={article.data.title}>
-  <article class="container mx-auto px-4 py-8 max-w-4xl">
-    <header class="mb-8">
-      <h1 class="text-4xl font-bold mb-4">{article.data.title}</h1>
-      {article.data.description && (
-        <p class="text-xl text-gray-600 mb-4">{article.data.description}</p>
-      )}
-      <div class="flex flex-col gap-2 text-sm text-gray-500 mb-4">
-        {article.data.pubDate && (
-          <time datetime={article.data.pubDate.toISOString()}>
-            {formattedDate}
-          </time>
-        )}
-        {article.data.editors && article.data.editors.length > 0 && (
-          <span>编辑：{article.data.editors.join('、')}</span>
-        )}
-        {article.data.reviewers && article.data.reviewers.length > 0 && (
-          <span>审校：{article.data.reviewers.join('、')}</span>
-        )}
-      </div>
-      {article.data.tags && article.data.tags.length > 0 && (
-        <div class="flex gap-2">
-          {article.data.tags.map((tag: string) => (
-            <span class="text-xs bg-gray-100 px-2 py-1 rounded">{tag}</span>
-          ))}
-        </div>
-      )}
-    </header>
-    
-    <Typography>
-      <Content />
-    </Typography>
-  </article>
-</Layout>
+<MainLayout
+  title={`${entry.data.title} - 平台工程社区`}
+  description={entry.data.description || entry.data.title}
+  image={entry.data.cover || collectionMeta.monthly.cover}
+  type="article"
+  publishedTime={entry.data.pubDate}
+  modifiedTime={entry.data.updatedDate}
+  authors={authors}
+  tags={entry.data.tags}
+>
+  <DocumentShell
+    pathname={Astro.url.pathname}
+    tree={monthlySource.pageTree}
+    toc={toc}
+    title={entry.data.title}
+    showTitle={!hasDocumentTitle}
+    description={entry.data.description}
+    eyebrow={`Journal / 平台工程动态 · ${entry.data.pubDate?.getUTCFullYear() ?? ''}`}
+    meta={meta}
+    client:load
+  >
+    <Content />
+  </DocumentShell>
+</MainLayout>

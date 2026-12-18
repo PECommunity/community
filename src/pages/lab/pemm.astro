@@ -1,0 +1,17 @@
+---
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import FullwidthLayout from '@/layouts/fullwidth.astro';
+
+const title = '平台工程成熟度模型评估工具 - 实验室';
+const source = 'https://pemma.vercel.app/?lang=zh';
+---
+
+<FullwidthLayout title={title} description="使用 PEMM 评估平台工程能力现状与演进方向。">
+  <div class="pe-lab-tool">
+    <header class="pe-lab-tool-header">
+      <div><a href="/lab"><ArrowLeft className="size-4" /> 实验室</a><span>/</span><strong>PEMM</strong></div>
+      <a href={source} target="_blank" rel="noopener noreferrer">在新窗口打开 <ArrowUpRight className="size-4" /></a>
+    </header>
+    <iframe src={source} title={title} allow="fullscreen" class="pe-lab-iframe"></iframe>
+  </div>
+</FullwidthLayout>

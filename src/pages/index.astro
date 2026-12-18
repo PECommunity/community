@@ -1,67 +1,141 @@
 ---
-import MainLayout from '../layouts/main.astro';
+import { ArrowRight, ArrowUpRight, CalendarDays, Network, QrCode } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import EditorialPostList from '@/components/EditorialPostList.astro';
+import { CommunityStats } from '@/components/CommunityStats';
+import { formatDate, getBlogPosts, getContentStats, getEvents, getJournalIssues } from '@/lib/content';
+import { siteConfig } from '@/config/site';
 
-const heroButtons = [
-	{ title: '加入社区', link: 'https://www.wenjuan.com/s/UZBZJvwQyMS/', type: 'primary' },
-	{ title: '查看知识地图', link: '/glossary', type: 'secondary' },
-];
+const [posts, issues, events, stats] = await Promise.all([
+  getBlogPosts(),
+  getJournalIssues(),
+  getEvents(),
+  getContentStats(),
+]);
+const latestPosts = posts.slice(0, 5);
+const latestYear = issues[0]?.year;
+const latestIssues = issues.filter((issue) => issue.year === latestYear).slice(0, 3);
+const latestEvents = events.slice(0, 2);
 ---
 
 <MainLayout>
-	<main>
-		<!-- Hero Section -->
-		<section class="min-h-[60vh] flex items-center justify-center bg-gradient-to-b from-blue-50 to-white">
-			<div class="container mx-auto px-4">
-				<div class="flex flex-col lg:flex-row-reverse items-center gap-8">
-					<div class="max-w-sm">
-						<img src="/hero.png" alt="平台工程社区" class="rounded-lg shadow-2xl" />
-					</div>
-					<div class="flex-1 text-center lg:text-left">
-						<h1 class="text-5xl font-bold mb-6">平台工程社区</h1>
-						<p class="text-xl mb-8 text-gray-600">中立的，非商业目的，以开放协作为中心的中文技术社区</p>
-						<div class="flex gap-4 justify-center lg:justify-start">
-							{heroButtons.map((btn) => (
-								<a
-									href={btn.link}
-									class={`px-6 py-3 rounded-lg font-medium transition-colors ${
-										btn.type === 'primary'
-											? 'bg-blue-600 text-white hover:bg-blue-700'
-											: 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-									}`}
-								>
-									{btn.title}
-								</a>
-							))}
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
+  <main class="pe-brand">
+    <section class="pe-cover pe-home-cover" aria-labelledby="home-title">
+      <div class="pe-cover-grid" aria-hidden="true"></div>
+      <header class="pe-cover-meta"><span>PECommunity / For Platformers</span><span>Independent · Open · Neutral</span></header>
+      <div class="pe-cover-title">
+        <p class="pe-kicker">中文平台工程社区</p>
+        <h1 id="home-title"><span>平台</span><span class="pe-outline">工程</span></h1>
+        <div class="pe-sticker" aria-hidden="true"><span>For</span><strong>Platformers!</strong><span>EST. 2023</span></div>
+        <div class="pe-star" aria-hidden="true"></div>
+      </div>
+      <div class="pe-cover-bottom">
+        <p class="pe-manifesto">让平台工程，<br />连接每一份实践。</p>
+        <div class="pe-cover-intro">
+          <div class="pe-cover-actions">
+            <a href="/blog">阅读社区杂志 <ArrowRight className="size-4" /></a>
+            <a href={siteConfig.joinUrl} target="_blank" rel="noopener noreferrer">加入社区 <ArrowUpRight className="size-4" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-		<!-- Features Section -->
-		<section class="py-16 bg-white">
-			<div class="container mx-auto px-4">
-				<div class="grid md:grid-cols-3 gap-8">
-					<div class="text-center">
-						<div class="text-4xl mb-4">📚</div>
-						<h3 class="text-xl font-bold mb-2">丰富的内容</h3>
-						<p class="text-gray-600">每月洞察、原创文章、翻译内容</p>
-						<a href="/monthly" class="text-blue-600 hover:underline mt-2 inline-block">浏览文章 →</a>
-					</div>
-					<div class="text-center">
-						<div class="text-4xl mb-4">🎯</div>
-						<h3 class="text-xl font-bold mb-2">知识地图</h3>
-						<p class="text-gray-600">平台工程术语及关联关系</p>
-						<a href="/glossary" class="text-blue-600 hover:underline mt-2 inline-block">查看地图 →</a>
-					</div>
-					<div class="text-center">
-						<div class="text-4xl mb-4">🎪</div>
-						<h3 class="text-xl font-bold mb-2">行业活动</h3>
-						<p class="text-gray-600">会议、沙龙、线上线下活动</p>
-						<a href="/events" class="text-blue-600 hover:underline mt-2 inline-block">查看活动 →</a>
-					</div>
-				</div>
-			</div>
-		</section>
-	</main>
+    <div class="pe-stats"><CommunityStats {...stats} client:visible /></div>
+
+    <section class="pe-section pe-paper" aria-labelledby="latest-title">
+      <div class="pe-section-label"><span>01</span> Latest stories</div>
+      <div class="pe-section-heading">
+        <h2 id="latest-title">新的实践，<br />从这里继续。</h2>
+        <div class="pe-section-side">
+          <p>原创与翻译构成博客信息流。每一篇都保留实践的深度，而不是追逐稍纵即逝的热闹。</p>
+          <a href="/blog" class="pe-text-link">浏览全部博客 <ArrowRight className="size-4" /></a>
+        </div>
+      </div>
+      <div class="pe-section-content"><EditorialPostList posts={latestPosts} /></div>
+    </section>
+
+    <section class="pe-section pe-home-journal" aria-labelledby="journal-title">
+      <div class="pe-section-label"><span>02</span> PECommunity Journal</div>
+      <div class="pe-home-journal-head">
+        <div>
+          <p class="pe-kicker">独立刊物 / Monthly dispatches</p>
+          <h2 id="journal-title">平台工程动态<br /><span>· {latestYear}</span></h2>
+        </div>
+        <div>
+          <p>每月一期，记录生态与行业变化。刊物拥有独立归档，不再打乱博客信息流。</p>
+          <a href={`/journal/platform-engineering/${latestYear}`} class="pe-text-link">进入刊物专栏 <ArrowRight className="size-4" /></a>
+        </div>
+      </div>
+      <div class="pe-home-issues">
+        {latestIssues.map((issue) => (
+          <a href={issue.href}>
+            <span>{issue.date ? String(issue.date.getUTCMonth() + 1).padStart(2, '0') : '00'}</span>
+            <strong>{issue.title}</strong>
+            <ArrowUpRight className="size-5" />
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pe-section pe-home-events" aria-labelledby="events-title">
+      <div class="pe-section-label"><span>03</span> Meet the community</div>
+      <div class="pe-section-heading">
+        <h2 id="events-title">不止阅读，<br />也在现场相遇。</h2>
+        <div class="pe-section-side">
+          <p>公开活动、技术会议与社区 Meetup，让知识在真实交流中继续生长。</p>
+          <a href="/events" class="pe-text-link">全部活动 <ArrowRight className="size-4" /></a>
+        </div>
+      </div>
+      <div class="pe-home-event-grid">
+        {latestEvents.map((event) => (
+          <a href={event.href}>
+            <span class="pe-event-label"><CalendarDays className="size-4" /> {event.upcoming ? '即将举办' : '活动回顾'}</span>
+            <h3>{event.title}</h3>
+            <p>{event.description}</p>
+            <div><time datetime={event.date?.toISOString()}>{formatDate(event.date)}</time><span>{event.isOnline ? '线上活动' : event.location}</span></div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pe-section pe-paper" aria-labelledby="tools-title">
+      <div class="pe-section-label"><span>04</span> Knowledge & tools</div>
+      <div class="pe-section-heading">
+        <h2 id="tools-title">从理解概念，<br />到评估实践。</h2>
+        <div class="pe-section-side"><p>把分散的知识连接起来，再把方法带回你的团队。</p></div>
+      </div>
+      <div class="pe-tool-grid">
+        <a href="/glossary" class="pe-tool-knowledge">
+          <Network className="size-8" />
+          <span class="pe-tool-index">Knowledge base / {stats.glossary} terms</span>
+          <h3>平台工程<br />知识库</h3>
+          <p>从 Platform as a Product 到 Golden Path，建立系统认知。</p>
+          <span class="pe-text-link">打开知识库 <ArrowRight className="size-4" /></span>
+        </a>
+        <a href="/lab/pemm" class="pe-tool-pemm">
+          <span class="pe-tool-index">PEMM / Assessment</span>
+          <h3>平台工程<br />成熟度评估</h3>
+          <p>识别平台能力现状与下一步演进方向。</p>
+          <span class="pe-text-link">开始评估 <ArrowUpRight className="size-4" /></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="pe-home-join">
+      <div>
+        <QrCode className="size-8" />
+        <p class="pe-kicker">Join the community</p>
+        <h2>你的下一次分享，<br />可能正是别人寻找的答案。</h2>
+        <p>关注公众号获取社区消息，申请个人会员或社区伙伴，也可以直接在 GitHub 参与共建。</p>
+        <div class="pe-join-actions">
+          <a href={siteConfig.joinUrl} target="_blank" rel="noopener noreferrer">申请个人会员 <ArrowUpRight className="size-4" /></a>
+          <a href={siteConfig.partnerUrl} target="_blank" rel="noopener noreferrer">成为社区伙伴</a>
+        </div>
+      </div>
+      <div class="pe-qr-sticker">
+        <img src="/qrcode.jpg" alt="平台工程社区微信公众号二维码" width="220" height="220" loading="lazy" />
+        <span>微信公众号 / 扫码关注</span>
+      </div>
+    </section>
+  </main>
 </MainLayout>

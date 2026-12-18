@@ -1,0 +1,61 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import { journalSeries } from '@/config/journal';
+import { getJournalIssues } from '@/lib/content';
+
+const issues = await getJournalIssues();
+const seriesEntries = journalSeries.map((series) => {
+  const seriesIssues = issues.filter((issue) => issue.collection === series.collection);
+  const years = [...new Set(seriesIssues.map((issue) => issue.year))].sort((a, b) => b - a);
+  return { series, issues: seriesIssues, years };
+});
+---
+
+<MainLayout title="刊物系列 - 平台工程社区" description="PECommunity 刊物系列：平台工程动态，以及后续持续策展的社区特刊与专题内容。" image="/og/journal.png">
+  <main class="pe-brand pe-journal-page">
+    <header class="pe-journal-hero pe-series-hero">
+      <div class="pe-cover-meta"><span>PECommunity Publications</span><span>Curated in the open</span></div>
+      <div class="pe-journal-hero-grid">
+        <div><p class="pe-kicker">刊物系列 / Publications</p><h1>为值得沉淀的<br /><span>内容，留一页。</span></h1></div>
+        <div class="pe-journal-intro">
+          <p>博客记录实践，刊物策划主题。平台工程动态是首个系列，未来还会有更多专题、特刊与年度出版。</p>
+          <div class="pe-journal-count"><strong>{String(seriesEntries.length).padStart(2, '0')}</strong><span>ACTIVE SERIES</span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="pe-journal-archive" aria-labelledby="series-title">
+      <div class="pe-section-label"><span>Series</span> 刊物列表</div>
+      <h2 id="series-title" class="pe-sr-only">全部刊物系列</h2>
+      <div class="pe-series-list">
+        {seriesEntries.map(({ series, issues: entries, years }, index) => (
+          <article class="pe-series-card" style={`--series-accent:${series.accent}`}>
+            <div class="pe-series-number">{String(index + 1).padStart(2, '0')}</div>
+            <div class="pe-series-copy">
+              <span class="pe-series-english">{series.englishTitle}</span>
+              <h2>{series.title}</h2>
+              <p>{series.description}</p>
+              <div class="pe-series-years">
+                {years.map((year) => <a href={`/journal/${series.slug}/${year}`}>{year}</a>)}
+              </div>
+            </div>
+            <div class="pe-series-action">
+              <span>{String(entries.length).padStart(2, '0')} ISSUES</span>
+              <a href={`/journal/${series.slug}`} aria-label={`进入${series.title}`}><ArrowUpRight /></a>
+            </div>
+          </article>
+        ))}
+        <div class="pe-series-card pe-series-future">
+          <div class="pe-series-number">02</div>
+          <div class="pe-series-copy">
+            <span class="pe-series-english">Next publication</span>
+            <h2>下一个策展主题</h2>
+            <p>社区特刊、实践年鉴与专题研究，将沿用自己的系列封面、归档和订阅入口。</p>
+          </div>
+          <div class="pe-series-action"><span>IN PREPARATION</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</MainLayout>

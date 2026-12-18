@@ -1,88 +1,50 @@
 ---
 import { getCollection, render } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
-import Layout from '../../layouts/main.astro';
+import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import CollectionHero from '@/components/CollectionHero.astro';
+import { formatDate, getEvents } from '@/lib/content';
 
-const allEvents = await getCollection('events');
-
-// 过滤掉 README.mdx
-const events = allEvents.filter(
-  (event: CollectionEntry<'events'>) => !event.id.includes('README') && !event.data.draft
-);
-
-// 查找 README.mdx 作为栏目简介
-const readme = allEvents.find((event: CollectionEntry<'events'>) => event.id === 'README.mdx');
-const { Content: ReadmeContent } = readme ? await render(readme) : { Content: null };
-
-// 按活动日期排序（如果没有活动日期则按发布日期）
-const sortedEvents = events.sort((a: CollectionEntry<'events'>, b: CollectionEntry<'events'>) => {
-  const dateA = a.data.eventDate?.valueOf() || a.data.pubDate?.valueOf() || 0;
-  const dateB = b.data.eventDate?.valueOf() || b.data.pubDate?.valueOf() || 0;
-  return dateB - dateA;
-});
+const events = await getEvents();
+const readme = await getCollection('events', (entry) => entry.id === 'README.mdx');
+const { Content: ReadmeContent } = readme[0] ? await render(readme[0]) : { Content: null };
 ---
 
-<Layout title="活动">
-  <div class="container mx-auto px-4 py-8 max-w-4xl">
-    {readme && readme.data.cover && (
-      <div class="mb-8 rounded-lg overflow-hidden">
-        <img src={readme.data.cover} alt={readme.data.title} class="w-full h-auto" />
-      </div>
-    )}
-    
+<MainLayout title="活动与会议 - 平台工程社区" description="汇聚平台工程相关的技术会议、线下活动和在线研讨会。" image="/og/events.png">
+  <CollectionHero
+    eyebrow="PECommunity / Events"
+    title="让想法在现场相遇，让经验继续流动。"
+    description="汇聚国内外平台工程会议、社区 Meetup 与在线研讨。最新活动开放报名，历史活动保留资料与回顾。"
+    count={events.length}
+    color="#d97706"
+  />
+  <main class="site-container py-14 sm:py-20">
     {ReadmeContent && (
-      <div class="typography-content mb-12 pb-8 border-b">
+      <div class="typography-content prose mb-14 max-w-3xl rounded-none border-2 bg-secondary/40 p-6 sm:p-8">
         <ReadmeContent />
       </div>
     )}
-    
-    <div class="space-y-6">
-      {sortedEvents.map((event: CollectionEntry<'events'>) => (
-        <article class="border-b pb-6">
-          <a href={`/events/${event.id.replace(/\.(md|mdx)$/, '')}`} class="group">
-            <h2 class="text-2xl font-bold mb-2 group-hover:text-blue-600 transition-colors">
-              {event.data.title}
-            </h2>
-          </a>
-          {event.data.description && (
-            <p class="text-gray-600 mb-2">{event.data.description}</p>
-          )}
-          <div class="flex items-center gap-4 text-sm text-gray-500">
-            {event.data.eventDate && (
-              <time datetime={event.data.eventDate.toISOString()}>
-                活动日期：{event.data.eventDate.toLocaleDateString('zh-CN', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </time>
-            )}
-            {event.data.location && (
-              <span>📍 {event.data.location}</span>
-            )}
-            {event.data.isOnline && (
-              <span>🌐 线上活动</span>
-            )}
+    <div class="grid gap-5 lg:grid-cols-2">
+      {events.map((event) => (
+        <article class="group relative flex flex-col rounded-none border-2 bg-card p-7 transition hover:-translate-y-1 hover:border-primary/40 sm:p-8">
+          <a href={event.href} class="absolute inset-0 z-10 rounded-2xl" aria-label={`查看活动：${event.title}`}></a>
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+              <CalendarDays className="size-3.5" /> {event.upcoming ? '即将举办' : '活动回顾'}
+            </span>
+            <ArrowUpRight className="size-5 text-muted-foreground transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary" />
           </div>
-          {event.data.registrationUrl && (
-            <a 
-              href={event.data.registrationUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              class="text-sm text-blue-600 hover:underline mt-2 inline-block"
-            >
-              报名链接 ↗
-            </a>
-          )}
-          {event.data.tags && event.data.tags.length > 0 && (
-            <div class="flex gap-2 mt-2">
-              {event.data.tags.map((tag: string) => (
-                <span class="text-xs bg-gray-100 px-2 py-1 rounded">{tag}</span>
-              ))}
-            </div>
+          <h2 class="mt-7 text-2xl font-semibold tracking-[-0.03em] text-balance">{event.title}</h2>
+          {event.description && <p class="mt-4 line-clamp-3 text-sm leading-7 text-muted-foreground">{event.description}</p>}
+          <div class="mt-auto flex flex-wrap gap-x-5 gap-y-2 border-t pt-5 text-xs text-muted-foreground">
+            <time datetime={event.date?.toISOString()}>{formatDate(event.date)}</time>
+            <span class="inline-flex items-center gap-1.5"><MapPin className="size-3.5" /> {event.isOnline ? '线上活动' : event.location}</span>
+          </div>
+          {event.upcoming && event.registrationUrl && (
+            <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" class="relative z-20 mt-5 inline-flex w-fit text-sm font-medium text-primary hover:underline">立即报名 ↗</a>
           )}
         </article>
       ))}
     </div>
-  </div>
-</Layout>
+  </main>
+</MainLayout>

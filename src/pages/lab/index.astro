@@ -1,0 +1,38 @@
+---
+import { ArrowUpRight, FlaskConical } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import { labExperiments } from '@/config/lab';
+---
+
+<MainLayout title="实验室 - 平台工程社区" description="PECommunity 实验室：把平台工程方法转化为可尝试、可评估、可共建的工具。">
+  <main class="pe-brand">
+    <section class="pe-lab-hero">
+      <div class="pe-cover-meta"><span>PECommunity Lab</span><span>Experiments in public</span></div>
+      <div class="pe-lab-hero-grid">
+        <div><p class="pe-kicker">实验室 / Lab</p><h1>让方法，<br /><span>变成工具。</span></h1></div>
+        <div class="pe-lab-hero-copy"><FlaskConical className="size-8" /><p>把成熟的方法转化为可尝试、可评估、可共建的社区工具。每个实验都公开展示目标、状态与使用方式。</p></div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-paper">
+      <div class="pe-section-label"><span>Experiments</span> 实验项目</div>
+      <div class="pe-lab-grid">
+        {labExperiments.map((experiment, index) => (
+          <a href={experiment.href} class="pe-lab-card" style={`--lab-accent:${experiment.accent}`}>
+            <div class="pe-lab-card-top"><span>{String(index + 1).padStart(2, '0')} / {experiment.status}</span><ArrowUpRight /></div>
+            <span class="pe-lab-english">{experiment.englishTitle}</span>
+            <h2>{experiment.title}</h2>
+            <p>{experiment.description}</p>
+            <div class="pe-lab-tags">{experiment.tags.map((tag) => <span>{tag}</span>)}</div>
+          </a>
+        ))}
+        <div class="pe-lab-card pe-lab-future">
+          <div class="pe-lab-card-top"><span>02 / INCUBATING</span></div>
+          <span class="pe-lab-english">Next experiment</span>
+          <h2>下一个实验</h2>
+          <p>新的社区工具将在这里展示设计目标、实验状态和参与方式。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</MainLayout>

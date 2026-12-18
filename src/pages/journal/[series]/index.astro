@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import JournalArchive from '@/components/JournalArchive.astro';
+import { journalSeries } from '@/config/journal';
+import { getJournalIssues, type JournalIssue } from '@/lib/content';
+import type { JournalSeries } from '@/config/journal';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const issues = await getJournalIssues();
+  return journalSeries.map((series) => {
+    const entries = issues.filter((issue) => issue.collection === series.collection);
+    const years = [...new Set(entries.map((issue) => issue.year))].sort((a, b) => b - a);
+    return { params: { series: series.slug }, props: { series, issues: entries, years, selectedYear: years[0] } };
+  });
+};
+
+interface Props {
+  series: JournalSeries;
+  issues: JournalIssue[];
+  years: number[];
+  selectedYear: number;
+}
+
+const { series, issues, years, selectedYear } = Astro.props;
+---
+
+<JournalArchive series={series} issues={issues} years={years} selectedYear={selectedYear} />

@@ -9,16 +9,18 @@
 - 每月洞察（monthly）
 - 翻译文章（translations）
 - 活动信息（events）
-- 术语表（glossary）
-- 独立页面（pages）
+- 术语表（glossary，普通 Fumadocs 知识库）
+- 独立落地页（关于、品牌、实验室）
 
 技术栈：
-- **框架**: Astro 5.x（静态站点生成）
+- **框架**: Astro 7.x（静态站点生成）
+- **内容与文档**: Astro Content Collections + Fumadocs（`@fumadocs/astro`）
 - **UI**: React 19.x + Tailwind CSS 4.x
-- **组件库**: Radix UI + shadcn/ui
+- **组件库**: Radix UI + shadcn/ui + Magic UI
 - **语言**: TypeScript (strict mode)
 - **内容**: MDX（Markdown + JSX）
-- **包管理**: pnpm
+- **包管理**: pnpm 9.x
+- **运行环境**: Node.js 22.23.4 或更高版本
 
 ## 开发环境设置
 
@@ -32,6 +34,7 @@ pnpm install
 - **构建生产版本**: `pnpm build`
 - **预览构建结果**: `pnpm preview`
 - **运行 Astro CLI**: `pnpm astro`
+- **重新生成社交分享图**: `pnpm generate:og`
 
 ### TypeScript 检查
 
@@ -45,17 +48,18 @@ pnpm astro check
 ```
 src/
 ├── components/        # React 组件
-│   ├── ui/           # UI 组件库（shadcn/ui）
+│   ├── ui/           # shadcn/ui 组件
+│   ├── magicui/      # Magic UI 动效组件
+│   ├── mdx.tsx       # Fumadocs MDX 组件映射
 │   ├── Member.tsx    # 成员组件
-│   ├── SiteNav.tsx   # 导航组件
-│   └── Typography.tsx
+│   └── SiteNav.tsx   # 导航组件
 ├── content/          # MDX 内容文件
 │   ├── articles/     # 原创文章
 │   ├── monthly/      # 每月洞察
 │   ├── translations/ # 翻译文章
 │   ├── events/       # 活动信息
-│   ├── glossary/     # 术语表
-│   └── pages/        # 独立页面
+│   ├── glossary/     # 术语知识库
+│   └── share/        # 资料共享
 ├── layouts/          # 页面布局
 ├── pages/            # 路由页面（Astro 文件路由）
 ├── config/           # 配置文件
@@ -70,7 +74,7 @@ scripts/              # 脚本工具
 
 ### 内容集合（Content Collections）
 
-项目使用 Astro 的 Content Collections 来管理内容，配置文件为 `content.config.ts`。
+项目使用 Astro 的 Content Collections 来管理内容，配置文件为 `src/content.config.ts`。
 
 #### 1. 原创文章（articles）
 位置：`src/content/articles/`
@@ -83,9 +87,9 @@ scripts/              # 脚本工具
 - `tags`: 标签数组（默认为空）
 - `draft`: 是否为草稿（默认 false）
 
-#### 2. 每月洞察（monthly）
+#### 2. 社区刊物（monthly）
 位置：`src/content/monthly/`
-字段与 articles 相同
+字段与 articles 相同。`/journal` 是刊物系列目录，系列配置位于 `src/config/journal.ts`；`/journal/[series]` 与 `/journal/[series]/[year]` 提供独立归档，不进入 `/blog` 信息流。
 
 #### 3. 翻译文章（translations）
 位置：`src/content/translations/`
@@ -115,17 +119,20 @@ scripts/              # 脚本工具
 - `tags`: 标签数组
 - `draft`: 是否为草稿
 
-#### 6. 独立页面（pages）
-位置：`src/content/pages/`
+#### 6. 独立落地页与实验室
+- 关于页：`src/pages/about.astro`
+- 品牌视觉：`src/pages/brand.astro`
+- 实验室：`src/pages/lab/`，实验配置位于 `src/config/lab.ts`
+- 行为准则位于 `src/content/articles/code-of-conduct.mdx`，作为博客内容管理
 
-字段：
-- `title`: 页面标题
-- `description`: 页面描述（可选）
+知识库 `/glossary` 使用普通 Fumadocs 分类列表，不依赖 React Flow。
 
 ### 内容文件命名规范
 
-- 使用英文小写字母和连字符，如：`platform-engineering.mdx`
-- 每月洞察使用格式：`YYYY-MM.mdx`，如：`2024-01.mdx`
+- 内容统一使用 `.mdx` 扩展名，文件名使用英文小写字母和连字符，如：`platform-engineering.mdx`
+- 刊物文件使用格式：`YYYY-MM.mdx`，如：`2024-01.mdx`
+- 首页、`/blog` 与 `/journal` 通过 `src/lib/content.ts` 自动聚合内容，无需手动维护列表
+- 全站视觉遵循 `/brand` 的 Platform Editorial 规范，共享样式位于 `src/styles/editorial.css`
 - 图片资源放在对应的 `images_*/` 目录
 
 ### Frontmatter 示例
@@ -161,15 +168,17 @@ draft: false
 - 全局样式在 `src/styles/global.css`
 
 ### 代码组织
-- UI 组件放在 `src/components/ui/`
+- shadcn/ui 组件放在 `src/components/ui/`
+- Magic UI 组件放在 `src/components/magicui/`
 - 业务组件放在 `src/components/`
+- 内容聚合与 Fumadocs source 分别放在 `src/lib/content.ts`、`src/lib/source.ts`
 - 工具函数放在 `src/lib/`
 - 配置文件放在 `src/config/`
 
 ## 测试和验证
 
 ### 开发时验证
-1. 启动开发服务器：`npm run dev`
+1. 启动开发服务器：`pnpm dev`
 2. 在浏览器中访问 http://localhost:4321
 3. 检查页面是否正常显示，无控制台错误
 
@@ -178,6 +187,7 @@ draft: false
 2. 构建项目：`pnpm build`
 3. 预览构建结果：`pnpm preview`
 4. 确保无构建错误和警告
+5. 检查 `/api/search`、`/rss/blog.xml`、`/rss/journal.xml`、`/sitemap-index.xml` 与 `public/og/` 分享图
 
 ### 内容验证
 - 检查 frontmatter 字段是否符合 schema 定义
@@ -211,7 +221,7 @@ draft: false
 ## 常见问题
 
 ### 如何添加新的内容类型？
-1. 在 `content.config.ts` 中定义新的 collection
+1. 在 `src/content.config.ts` 中定义新的 collection
 2. 在 `src/content/` 创建对应目录
 3. 在 `src/pages/` 添加对应的路由页面
 

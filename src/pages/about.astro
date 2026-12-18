@@ -1,0 +1,85 @@
+---
+import { ArrowUpRight, Github } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import { siteConfig } from '@/config/site';
+
+const members = [
+  { name: '杨振涛', role: '发起人', github: 'node', image: '/members/node.jpg' },
+  { name: '李宇飞', role: '社区基础设施', github: 'yufeiminds', image: '/members/yufeiminds.jpeg' },
+];
+const channels = [
+  { name: 'GitHub', href: 'https://github.com/PECommunity' },
+  { name: 'CSDN', href: 'https://blog.csdn.net/bluky999/' },
+  { name: 'InfoQ', href: 'https://www.infoq.cn/u/index' },
+  { name: 'OSChina', href: 'https://my.oschina.net/main' },
+  { name: 'SegmentFault 思否', href: 'https://segmentfault.com/u/platformengineering' },
+  { name: '掘金', href: 'https://juejin.cn/column/7298240057340264489' },
+  { name: '博客园', href: 'https://www.cnblogs.com/pecommunity' },
+];
+---
+
+<MainLayout title="关于我们 - 平台工程社区" description="PECommunity 平台工程社区：中立、非商业、开放协作的中文平台工程社区。">
+  <main class="pe-brand">
+    <section class="pe-about-hero">
+      <div class="pe-cover-meta"><span>About PECommunity</span><span>EST. 2023</span></div>
+      <div class="pe-about-hero-grid">
+        <div><p class="pe-kicker">For Platformers!</p><h1>为平台<br /><span>开发者而生。</span></h1></div>
+        <div class="pe-about-hero-copy">
+          <p>聚集平台工程的倡导者、实践者、参与者与关注者，共建开放包容、创新自治、多元中立的中文技术社区。</p>
+          <a href={siteConfig.joinUrl} target="_blank" rel="noopener noreferrer">加入我们 <ArrowUpRight className="size-4" /></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-paper">
+      <div class="pe-section-label"><span>01</span> Our position</div>
+      <div class="pe-section-heading">
+        <h2>中立，<br />但不冷漠。</h2>
+        <div class="pe-section-side"><p>PECommunity 于 2023 年 4 月成立。早期想法来自 Platform Engineering Community 的中国交流小组：我们希望让更多中文实践者被看见，也让全球经验真正进入本地团队。</p></div>
+      </div>
+      <div class="pe-about-principles">
+        <div><span>01</span><h3>开放包容</h3><p>无论经验深浅、组织背景或技术路线，都欢迎真实的问题与分享。</p></div>
+        <div><span>02</span><h3>创新自治</h3><p>由社区成员共同策划内容、活动与基础设施，在贡献中形成治理。</p></div>
+        <div><span>03</span><h3>多元中立</h3><p>保持非商业目的，尊重不同实践，让知识而非厂商立场成为中心。</p></div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-about-members">
+      <div class="pe-section-label"><span>02</span> People</div>
+      <div class="pe-section-heading"><h2>社区由人连接，<br />也由人维护。</h2><div class="pe-section-side"><p>成员以自愿贡献的方式维护内容、活动和社区基础设施。</p></div></div>
+      <div class="pe-member-grid">
+        {members.map((member, index) => (
+          <article class="pe-member-card">
+            <div class="pe-member-photo"><img src={member.image} alt={member.name} width="320" height="320" loading="lazy" /></div>
+            <div class="pe-member-info">
+              <span>{String(index + 1).padStart(2, '0')} / Member</span>
+              <h3>{member.name}</h3>
+              <p>{member.role}</p>
+              <a href={`https://github.com/${member.github}`} target="_blank" rel="noopener noreferrer"><Github className="size-4" /> @{member.github} <ArrowUpRight className="size-3.5" /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="pe-section pe-paper">
+      <div class="pe-section-label"><span>03</span> Channels</div>
+      <div class="pe-section-heading"><h2>在不同地方，<br />继续同一种分享。</h2><div class="pe-section-side"><p>社区内容通过多个中文技术平台发布，欢迎根据你的使用习惯关注。</p></div></div>
+      <div class="pe-channel-grid">
+        {channels.map((channel, index) => (
+          <a href={channel.href} target="_blank" rel="noopener noreferrer"><span>{String(index + 1).padStart(2, '0')}</span><strong>{channel.name}</strong><ArrowUpRight className="size-5" /></a>
+        ))}
+      </div>
+    </section>
+
+    <section class="pe-about-join">
+      <p class="pe-kicker">Build with us</p>
+      <h2>一次分享、一次翻译、<br />一次组织，都是共建。</h2>
+      <div>
+        <a href={siteConfig.joinUrl} target="_blank" rel="noopener noreferrer">申请个人会员 <ArrowUpRight className="size-4" /></a>
+        <a href={siteConfig.partnerUrl} target="_blank" rel="noopener noreferrer">成为社区伙伴</a>
+        <a href="/articles/code-of-conduct">阅读行为准则</a>
+      </div>
+    </section>
+  </main>
+</MainLayout>

@@ -1,0 +1,64 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import type { JournalIssue } from '@/lib/content';
+import type { JournalSeries } from '@/config/journal';
+
+interface Props {
+  series: JournalSeries;
+  issues: JournalIssue[];
+  years: number[];
+  selectedYear: number;
+}
+
+const { series, issues, years, selectedYear } = Astro.props;
+const visibleIssues = issues.filter((issue) => issue.year === selectedYear);
+---
+
+<MainLayout
+  title={`${series.title} · ${selectedYear} - 平台工程社区`}
+  description={`${series.title} ${selectedYear} 年刊物归档，${series.description}`}
+  image="/og/journal.png"
+>
+  <main class="pe-brand pe-journal-page">
+    <header class="pe-journal-hero">
+      <div class="pe-cover-meta"><span>PECommunity Journal</span><span>Monthly dispatches</span></div>
+      <div class="pe-journal-hero-grid">
+        <div>
+          <p class="pe-kicker">刊物专栏 / Since 2023</p>
+          <h1>{series.title}<br /><span>· {selectedYear}</span></h1>
+        </div>
+        <div class="pe-journal-intro">
+          <p>{series.description}刊物独立归档，不占用博客信息流。</p>
+          <div class="pe-journal-count"><strong>{String(visibleIssues.length).padStart(2, '0')}</strong><span>ISSUES / {selectedYear}</span></div>
+        </div>
+      </div>
+      <nav class="pe-year-nav" aria-label="刊物年份">
+        <a href="/journal" class="pe-series-back">全部刊物</a>
+        {years.map((year) => (
+          <a href={`/journal/${series.slug}/${year}`} aria-current={year === selectedYear ? 'page' : undefined}>{year}</a>
+        ))}
+      </nav>
+    </header>
+
+    <section class="pe-journal-archive" aria-label={`${selectedYear} 年刊物列表`}>
+      <div class="pe-section-label"><span>Archive</span> 按时间出版</div>
+      <div class="pe-issue-list">
+        {visibleIssues.map((issue) => {
+          const month = issue.date ? issue.date.getUTCMonth() + 1 : 0;
+          return (
+            <a href={issue.href} class="pe-issue">
+              <span class="pe-issue-month">{String(month).padStart(2, '0')}</span>
+              <span class="pe-issue-copy">
+                <span class="pe-issue-meta">{series.title} · {selectedYear} / {String(month).padStart(2, '0')} 月</span>
+                <strong>{issue.title}</strong>
+                <span class="pe-issue-description">{issue.description}</span>
+              </span>
+              <ArrowUpRight className="pe-issue-arrow" />
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</MainLayout>

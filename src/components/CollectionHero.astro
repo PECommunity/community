@@ -1,0 +1,30 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  count?: number;
+  color?: string;
+}
+
+const { eyebrow, title, description, count, color = '#00a88f' } = Astro.props;
+---
+
+<header class="pe-brand pe-page-hero" style={`--page-accent:${color}`}>
+  <div class="pe-page-hero-inner">
+    <div class="pe-cover-meta"><span>{eyebrow}</span><span>PECommunity · China</span></div>
+    <div class="pe-page-hero-grid">
+      <div>
+        <p class="pe-kicker">Platform Editorial</p>
+        <h1>{title}</h1>
+      </div>
+      <div class="pe-page-hero-aside">
+        <p>{description}</p>
+        {typeof count === 'number' && (
+          <div class="pe-page-hero-count"><strong>{String(count).padStart(2, '0')}</strong><span>Published</span></div>
+        )}
+      </div>
+    </div>
+    <div class="pe-page-hero-slot"><slot /></div>
+  </div>
+</header>

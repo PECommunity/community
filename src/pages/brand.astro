@@ -1,0 +1,162 @@
+---
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import MainLayout from '@/layouts/main.astro';
+import { formatDate, getBlogPosts } from '@/lib/content';
+
+const posts = (await getBlogPosts()).slice(0, 3);
+const palette = [
+  { name: '炭黑', english: 'Ink', hex: '#101614', text: '#F2EADB' },
+  { name: '宣纸', english: 'Paper', hex: '#F2EADB', text: '#101614' },
+  { name: '信号青', english: 'Signal', hex: '#00A88F', text: '#101614' },
+  { name: '朱红', english: 'Vermilion', hex: '#FF5A36', text: '#101614' },
+  { name: '雾紫', english: 'Mist', hex: '#B8B0D8', text: '#101614' },
+];
+---
+
+<MainLayout
+  title="Platform Editorial - 品牌视觉 - 平台工程社区"
+  description="Platform Editorial 是 PECommunity 的品牌视觉语言：中文技术杂志的编辑感，开放社区的连接感，以及恰到好处的几何棱角。"
+>
+  <article class="pe-brand">
+    <section class="pe-cover" aria-labelledby="brand-title">
+      <div class="pe-cover-grid" aria-hidden="true"></div>
+      <header class="pe-cover-meta">
+        <span>Platform Editorial / Vol. 01</span>
+        <span>PECommunity · China</span>
+      </header>
+
+      <div class="pe-cover-title">
+        <p class="pe-kicker">社区品牌视觉系统</p>
+        <h1 id="brand-title">
+          <span>平台</span>
+          <span class="pe-outline">工程</span>
+        </h1>
+        <div class="pe-sticker" aria-hidden="true">
+          <span>For</span>
+          <strong>Platformers!</strong>
+          <span>EST. 2023</span>
+        </div>
+        <div class="pe-star" aria-hidden="true"></div>
+      </div>
+
+      <div class="pe-cover-bottom">
+        <p class="pe-manifesto">让知识有棱角，<br />让连接有温度。</p>
+        <div class="pe-cover-intro">
+          <p>中文技术杂志的编辑感，开放社区的连接感，以及恰到好处的几何棱角。</p>
+          <a href="#manifesto">阅读视觉宣言 <ArrowDown className="size-4" /></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="manifesto" class="pe-section pe-paper">
+      <div class="pe-section-label"><span>01</span> Editorial position</div>
+      <div class="pe-intro-grid">
+        <h2>不是模板，<br />是我们的编辑立场。</h2>
+        <div class="pe-intro-copy">
+          <p>平台工程关注人，也关注支撑人的系统。我们的视觉同样如此：理性的结构承载真实的内容，鲜明的个性连接开放的社区。</p>
+          <p>Platform Editorial 不追求装饰性的“科技感”。它像一本持续出版的中文技术杂志，也像一张贴在实验室墙上的社区海报。</p>
+        </div>
+      </div>
+      <div class="pe-principles">
+        <div><span>01 / Real</span><h3>真实先于包装</h3><p>文章、活动和实践是主角。视觉为内容建立节奏，而不是制造噪音。</p></div>
+        <div><span>02 / Connect</span><h3>连接形成结构</h3><p>线与节点不是装饰，它们表达知识、工具和人之间真实的关系。</p></div>
+        <div><span>03 / Open</span><h3>开放允许个性</h3><p>中立不等于无趣，非商业也不意味着平庸。社区值得拥有自己的声音。</p></div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-color-section" aria-labelledby="color-title">
+      <div class="pe-section-label"><span>02</span> Color system</div>
+      <div class="pe-section-heading">
+        <h2 id="color-title">墨色为底，<br />信号发声。</h2>
+        <p>炭黑与宣纸建立阅读秩序。品牌青延续社区识别，朱红标记行动，雾紫为知识保留想象空间。</p>
+      </div>
+      <div class="pe-palette">
+        {palette.map((color) => (
+          <div class="pe-color" style={`--swatch:${color.hex};--swatch-text:${color.text}`}>
+            <div class="pe-color-top"><span>{color.english}</span><span>{color.hex}</span></div>
+            <div class="pe-color-name">{color.name}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="pe-section pe-type-section" aria-labelledby="type-title">
+      <div class="pe-section-label"><span>03</span> Typography</div>
+      <div class="pe-type-grid">
+        <div>
+          <h2 id="type-title">字里有结构，<br />也有呼吸。</h2>
+          <p class="pe-type-description">宋体的笔触带来中文出版物的深度，黑体保证正文阅读效率，等宽字体为技术语境保留精确与秩序。</p>
+        </div>
+        <div class="pe-type-specimen">
+          <span class="pe-type-caption">Noto Serif SC / Display</span>
+          <div class="pe-serif-sample">平台工程</div>
+          <div class="pe-type-row"><span>让复杂系统，重新服务于人。</span><span>标题 / 50—160</span></div>
+          <div class="pe-sans-sample">知识共享 · 开放协作 · 多元中立</div>
+          <div class="pe-mono-sample">FOR PLATFORMERS! / EST. 2023</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-geometry" aria-labelledby="geometry-title">
+      <div class="pe-section-label"><span>04</span> Graphic language</div>
+      <div class="pe-geometry-grid">
+        <div class="pe-geometry-copy">
+          <h2 id="geometry-title">连接，<br />就是我们的图形。</h2>
+          <p>不使用无意义的科技光效。节点、连线、切面与出版编号构成视觉系统，每个元素都来自平台工程本身。</p>
+          <div class="pe-geometry-tags"><span>Nodes</span><span>Lines</span><span>Structure</span><span>People</span></div>
+        </div>
+        <div class="pe-network" aria-hidden="true">
+          <svg viewBox="0 0 600 500" fill="none">
+            <path d="M92 102L300 250L508 102M92 398L300 250L508 398M92 102V398M508 102V398M300 250V54M300 250V446" />
+            <path class="pe-network-dash" d="M92 250H508M200 54L400 446M400 54L200 446" />
+            <rect x="58" y="68" width="68" height="68" />
+            <rect x="474" y="68" width="68" height="68" />
+            <rect x="58" y="364" width="68" height="68" />
+            <rect x="474" y="364" width="68" height="68" />
+            <rect class="pe-network-center" x="250" y="200" width="100" height="100" />
+            <circle cx="300" cy="54" r="12" />
+            <circle cx="300" cy="446" r="12" />
+            <circle cx="92" cy="250" r="12" />
+            <circle cx="508" cy="250" r="12" />
+          </svg>
+          <div class="pe-network-label">PE / 01</div>
+          <div class="pe-network-note">Open by design<br />Built by platformers</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pe-section pe-application" aria-labelledby="application-title">
+      <div class="pe-section-label"><span>05</span> In practice</div>
+      <div class="pe-section-heading">
+        <h2 id="application-title">让每一期内容，<br />都成为封面。</h2>
+        <p>真实内容直接进入版式，而不是装进千篇一律的卡片。以下为社区最新文章的杂志目录示例。</p>
+      </div>
+      <div class="pe-journal">
+        <div class="pe-journal-head"><span>PECommunity Journal</span><span>Issue 01 / Latest</span></div>
+        <div class="pe-journal-body">
+          <div class="pe-journal-feature">
+            <span>Cover story</span>
+            <h3>实践值得被记录，<br />经验值得被连接。</h3>
+            <p>ORIGINAL · TRANSLATIONS · MONTHLY</p>
+          </div>
+          <div class="pe-journal-list">
+            {posts.map((post, index) => (
+              <a href={post.href}>
+                <span class="pe-journal-number">{String(index + 1).padStart(2, '0')}</span>
+                <span class="pe-journal-copy"><strong>{post.title}</strong><small>{formatDate(post.date)} / {post.collection}</small></span>
+                <ArrowUpRight className="size-5" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pe-closing">
+      <span>Platform Editorial / PECommunity</span>
+      <h2>内容有深度，<br />社区有个性。</h2>
+      <a href="/blog">进入社区杂志 <ArrowUpRight className="size-5" /></a>
+    </section>
+  </article>
+</MainLayout>
+

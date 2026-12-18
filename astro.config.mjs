@@ -2,26 +2,41 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import fumadocs, { serializeSitemap } from '@fumadocs/astro';
 
-import react from '@astrojs/react';
-import mdx from '@astrojs/mdx';
+const contentCollections = {
+  articles: { dir: 'src/content/articles' },
+  monthly: { dir: 'src/content/monthly' },
+  translations: { dir: 'src/content/translations' },
+  events: { dir: 'src/content/events' },
+  glossary: { dir: 'src/content/glossary' },
+  share: { dir: 'src/content/share' },
+};
 
-// https://astro.build/config
 export default defineConfig({
+  site: 'https://pecommunity.cn',
+  redirects: {
+    '/monthly': '/journal/platform-engineering',
+    '/journal/2024': '/journal/platform-engineering/2024',
+    '/journal/2023': '/journal/platform-engineering/2023',
+    '/pemm': '/lab/pemm',
+    '/coc': '/articles/code-of-conduct',
+  },
   vite: {
-      // @ts-ignore
-      plugins: [tailwindcss()],
-	},
-
+    plugins: [tailwindcss()],
+  },
   integrations: [
-    react(),
-    mdx({
-      syntaxHighlight: 'shiki',
-      shikiConfig: {
-        theme: 'github-dark',
-        wrap: true
+    fumadocs({
+      components: './src/components/mdx.tsx',
+      collections: contentCollections,
+      rehypeCodeOptions: {
+        themes: {
+          light: 'github-light',
+          dark: 'github-dark',
+        },
       },
-      gfm: true,
-    })
+    }),
+    sitemap({ serialize: serializeSitemap }),
   ],
 });

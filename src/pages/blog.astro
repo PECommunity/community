@@ -1,0 +1,36 @@
+---
+import MainLayout from '@/layouts/main.astro';
+import CollectionHero from '@/components/CollectionHero.astro';
+import { BlogExplorer } from '@/components/BlogExplorer';
+import { formatDate, getBlogPosts } from '@/lib/content';
+
+const posts = await getBlogPosts();
+const postViews = posts.map((post) => ({
+  href: post.href,
+  title: post.title,
+  description: post.description,
+  collection: post.collection,
+  dateLabel: formatDate(post.date),
+  dateTime: post.date?.toISOString(),
+  authors: post.authors,
+  tags: post.tags,
+}));
+---
+
+<MainLayout title="博客 - 平台工程社区" description="平台工程社区的中文原创、翻译与每月洞察，按发布时间持续更新。">
+  <CollectionHero
+    eyebrow="PECommunity / Journal"
+    title="实践值得被记录，经验值得被连接。"
+    description="探索中文平台工程原创实践与全球优质译文。刊物动态已独立归档，博客专注于有持续参考价值的实践与经验。"
+    count={posts.length}
+  >
+    <div class="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
+      <span>ORIGINAL / 原创</span>
+      <span>TRANSLATIONS / 翻译</span>
+      <span><a href="/journal">JOURNAL / 独立刊物</a></span>
+    </div>
+  </CollectionHero>
+  <main class="site-container py-14 sm:py-20">
+    <BlogExplorer posts={postViews} client:load />
+  </main>
+</MainLayout>

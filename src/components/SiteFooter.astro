@@ -1,0 +1,48 @@
+---
+import { ArrowUpRight, Github } from 'lucide-react';
+import { navConfig } from '@/config/nav';
+import { siteConfig } from '@/config/site';
+---
+
+<footer class="pe-brand pe-site-footer border-t-2">
+  <div class="site-container py-14 sm:py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
+      <div class="max-w-sm">
+        <a href="/" class="flex items-center gap-3">
+          <img src="/favicon.png" alt="" class="size-9 rounded-lg" />
+          <span class="font-bold">PECommunity</span>
+        </a>
+        <p class="mt-5 text-sm leading-7 text-muted-foreground">中立的、非商业目的、以开放协作为中心的中文平台工程社区。</p>
+        <p class="mt-5 font-mono text-xs tracking-[0.14em] text-primary">FOR PLATFORMERS!</p>
+      </div>
+      <div>
+        <h2 class="eyebrow text-muted-foreground">Content</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          {navConfig.contentNav.map((item) => <li><a class="transition-colors hover:text-primary" href={item.href}>{item.title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="eyebrow text-muted-foreground">Community</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          <li><a class="transition-colors hover:text-primary" href="/glossary">知识库</a></li>
+          <li><a class="transition-colors hover:text-primary" href="/events">社区活动</a></li>
+          <li><a class="transition-colors hover:text-primary" href="/lab">实验室</a></li>
+          <li><a class="transition-colors hover:text-primary" href="/about">关于我们</a></li>
+          <li><a class="transition-colors hover:text-primary" href="/brand">品牌视觉</a></li>
+          <li><a class="transition-colors hover:text-primary" href="/articles/code-of-conduct">行为准则</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="eyebrow text-muted-foreground">Contribute</h2>
+        <p class="mt-5 text-sm leading-6 text-muted-foreground">一篇实践、一次翻译、一个建议，都能让社区更好。</p>
+        <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center gap-2 text-sm font-medium hover:text-primary">
+          <Github className="size-4" /> 在 GitHub 参与共建 <ArrowUpRight className="size-3.5" />
+        </a>
+      </div>
+    </div>
+      <div class="mt-14 flex flex-col gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <p>© {new Date().getFullYear()} PECommunity. 内容遵循原作者署名与许可约定。</p>
+      <div class="flex gap-4"><a href="/rss/blog.xml" class="hover:text-primary">博客 RSS</a><a href="/rss/journal.xml" class="hover:text-primary">刊物 RSS</a></div>
+    </div>
+  </div>
+</footer>

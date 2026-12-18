@@ -1,126 +1,55 @@
 ---
 import { getCollection, render } from 'astro:content';
-import type { GetStaticPaths } from 'astro';
 import type { CollectionEntry } from 'astro:content';
-import MainLayout from '../../layouts/main.astro';
+import type { GetStaticPaths } from 'astro';
+import MainLayout from '@/layouts/main.astro';
+import { DocumentShell } from '@/components/DocumentShell';
+import { eventSource } from '@/lib/source';
+import { formatDate } from '@/lib/content';
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const events = await getCollection('events');
-  
-  return events
-    .filter((event: CollectionEntry<'events'>) => !event.id.includes('README'))
-    .map((event: CollectionEntry<'events'>) => ({
-      params: { slug: event.id.replace(/\.(md|mdx)$/, '') },
-      props: { event }
-    }));
-}
+  const entries = await getCollection('events');
+  return entries
+    .filter((entry) => !entry.id.includes('README') && !entry.data.draft)
+    .map((entry) => ({ params: { slug: entry.id.replace(/\.(md|mdx)$/, '') }, props: { entry } }));
+};
 
-interface Props {
-  event: CollectionEntry<'events'>;
-}
-
-const { event } = Astro.props;
-const { Content, headings } = await render(event);
-
-const formattedDate = event.data.eventDate?.toLocaleDateString('zh-CN', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric'
-});
-
-const siteUrl = import.meta.env.SITE || 'https://pecommunity.cn';
-const canonicalUrl = `${siteUrl}/events/${event.id}`;
+interface Props { entry: CollectionEntry<'events'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { toc } = await eventSource.getPage(entry.id.replace(/\.(md|mdx)$/, '').split('/'))!.data.load();
+const hasDocumentTitle = /^#\s+/m.test(entry.body ?? '');
+const meta = [
+  entry.data.eventDate ? `活动日期 ${formatDate(entry.data.eventDate)}` : undefined,
+  entry.data.endDate ? `结束日期 ${formatDate(entry.data.endDate)}` : undefined,
+  entry.data.location,
+  entry.data.isOnline ? '线上活动' : undefined,
+  entry.data.organizers?.length ? `主办方 ${entry.data.organizers.join('、')}` : undefined,
+].filter((value): value is string => Boolean(value));
 ---
 
-<MainLayout title={`${event.data.title} - 平台工程社区`} description={event.data.description || event.data.title}>
-  <Fragment slot="head">
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:title" content={event.data.title} />
-    <meta property="og:description" content={event.data.description || event.data.title} />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={event.data.title} />
-    <meta name="twitter:description" content={event.data.description || event.data.title} />
-  </Fragment>
-
-  <article class="container mx-auto px-4 py-8 max-w-4xl">
-    <header class="mb-8">
-      <div class="flex items-start justify-between mb-4">
-        <h1 class="text-4xl font-bold flex-1">{event.data.title}</h1>
-        {event.data.type && (
-          <span class="ml-4 px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">
-            {event.data.type}
-          </span>
-        )}
-      </div>
-      
-      <div class="space-y-2 text-gray-600">
-        {formattedDate && (
-          <div class="flex items-center gap-2">
-            <span>📅</span>
-            <time>{formattedDate}</time>
-            {event.data.endDate && (
-              <span> - {event.data.endDate.toLocaleDateString('zh-CN')}</span>
-            )}
-          </div>
-        )}
-        
-        {event.data.location && (
-          <div class="flex items-center gap-2">
-            <span>📍</span>
-            <span>{event.data.location}</span>
-            {event.data.isOnline && <span class="text-blue-600">(在线活动)</span>}
-          </div>
-        )}
-        
-        {event.data.organizers && event.data.organizers.length > 0 && (
-          <div class="flex items-center gap-2">
-            <span>👥</span>
-            <span>主办方: {event.data.organizers.join('、')}</span>
-          </div>
-        )}
-        
-        {event.data.registrationUrl && (
-          <div class="mt-4">
-            <a 
-              href={event.data.registrationUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-            >
-              立即报名 →
-            </a>
-          </div>
-        )}
-      </div>
-    </header>
-
-    {headings.length > 0 && (
-      <aside class="mb-8 p-4 bg-gray-50 rounded-lg">
-        <h2 class="text-xl font-semibold mb-2">目录</h2>
-        <nav>
-          <ul class="space-y-1">
-            {headings.map((heading: any) => (
-              <li style={`margin-left: ${(heading.depth - 1) * 1}rem`}>
-                <a href={`#${heading.slug}`} class="text-blue-600 hover:underline">
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
-    )}
-
-    <div class="typography-content max-w-none">
-      <Content />
-    </div>
-
-    <footer class="mt-12 pt-8 border-t">
-      <a href="/events" class="text-blue-600 hover:underline">
-        ← 返回活动列表
-      </a>
-    </footer>
-  </article>
+<MainLayout
+  title={`${entry.data.title} - 平台工程社区`}
+  description={entry.data.description || entry.data.title}
+  image={entry.data.cover || '/og/events.png'}
+  type="article"
+  publishedTime={entry.data.pubDate}
+  modifiedTime={entry.data.updatedDate}
+  tags={entry.data.tags}
+>
+  <DocumentShell
+    pathname={Astro.url.pathname}
+    tree={eventSource.pageTree}
+    toc={toc}
+    title={entry.data.title}
+    showTitle={!hasDocumentTitle}
+    description={entry.data.description}
+    eyebrow="Events / 活动与会议"
+    meta={meta}
+    actionHref={entry.data.registrationUrl}
+    actionLabel="查看活动与报名"
+    client:load
+  >
+    <Content />
+  </DocumentShell>
 </MainLayout>

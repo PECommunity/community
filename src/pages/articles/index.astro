@@ -1,75 +1,26 @@
 ---
 import { getCollection, render } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
-import Layout from '../../layouts/main.astro';
+import MainLayout from '@/layouts/main.astro';
+import CollectionHero from '@/components/CollectionHero.astro';
+import PostCard from '@/components/PostCard.astro';
+import { collectionMeta, getBlogPosts } from '@/lib/content';
 
-const allArticles = await getCollection('articles');
-
-// 过滤掉 README.mdx
-const articles = allArticles.filter(
-  (article: CollectionEntry<'articles'>) => !article.id.includes('README') && !article.data.draft
-);
-
-// 查找 README.mdx 作为栏目简介
-const readme = allArticles.find((article: CollectionEntry<'articles'>) => article.id === 'README.mdx');
-const { Content: ReadmeContent } = readme ? await render(readme) : { Content: null };
-
-// 按发布日期排序
-const sortedArticles = articles.sort((a: CollectionEntry<'articles'>, b: CollectionEntry<'articles'>) => {
-  const dateA = a.data.pubDate?.valueOf() || 0;
-  const dateB = b.data.pubDate?.valueOf() || 0;
-  return dateB - dateA;
-});
+const posts = await getBlogPosts('articles');
+const meta = collectionMeta.articles;
+const readme = await getCollection('articles', (entry) => entry.id === 'README.mdx');
+const { Content: ReadmeContent } = readme[0] ? await render(readme[0]) : { Content: null };
 ---
 
-<Layout title="原创文章">
-  <div class="container mx-auto px-4 py-8 max-w-4xl">
-    {readme && readme.data.cover && (
-      <div class="mb-8 rounded-lg overflow-hidden">
-        <img src={readme.data.cover} alt={readme.data.title} class="w-full h-auto" />
-      </div>
-    )}
-    
+<MainLayout title="原创文章 - 平台工程社区" description={meta.description}>
+  <CollectionHero eyebrow="PECommunity / Original" title="从真实实践中，提炼可复用的经验。" description={meta.description} count={posts.length} color={meta.color} />
+  <main class="site-container py-14 sm:py-20">
     {ReadmeContent && (
-      <div class="typography-content mb-12 pb-8 border-b">
+      <div class="typography-content prose mb-14 max-w-3xl rounded-2xl border bg-secondary/40 p-6 sm:p-8">
         <ReadmeContent />
       </div>
     )}
-    
-    <div class="space-y-6">
-      {sortedArticles.map((article: CollectionEntry<'articles'>) => (
-        <article class="border-b pb-6">
-          <a href={`/articles/${article.id.replace(/\.(md|mdx)$/, '')}`} class="group">
-            <h2 class="text-2xl font-bold mb-2 group-hover:text-blue-600 transition-colors">
-              {article.data.title}
-            </h2>
-          </a>
-          {article.data.description && (
-            <p class="text-gray-600 mb-2">{article.data.description}</p>
-          )}
-          <div class="flex items-center gap-4 text-sm text-gray-500">
-            {article.data.pubDate && (
-              <time datetime={article.data.pubDate.toISOString()}>
-                {article.data.pubDate.toLocaleDateString('zh-CN', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </time>
-            )}
-            {article.data.author && (
-              <span>作者：{article.data.author}</span>
-            )}
-          </div>
-          {article.data.tags && article.data.tags.length > 0 && (
-            <div class="flex gap-2 mt-2">
-              {article.data.tags.map((tag: string) => (
-                <span class="text-xs bg-gray-100 px-2 py-1 rounded">{tag}</span>
-              ))}
-            </div>
-          )}
-        </article>
-      ))}
+    <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {posts.map((post, index) => <PostCard post={post} index={index} />)}
     </div>
-  </div>
-</Layout>
+  </main>
+</MainLayout>

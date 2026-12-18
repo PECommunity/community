@@ -11,6 +11,39 @@
 - https://github.com/pecommunity
 - https://pecommunity.cn
 
+## 网站开发
+
+网站采用 **Astro 7 + Fumadocs + React 19 + Tailwind CSS 4 + shadcn/ui + Magic UI**，默认输出静态站点。视觉系统为 **Platform Editorial**（中文技术杂志 × 轻量新粗野主义），规范见 `/brand`。内容统一使用 MDX 和 Astro Content Collections，文档搜索在浏览器中运行，无需后端服务。
+
+环境要求：Node.js 22.23.4 或更高版本，pnpm 9.x。
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:4321
+pnpm astro check  # TypeScript 与 Astro 检查
+pnpm build        # 生产构建
+pnpm preview      # 预览构建结果
+```
+
+其他维护命令：
+
+```bash
+pnpm generate:og  # 重新生成 1200×630 社交分享图
+```
+
+- 博客：`/blog`，仅汇总原创与翻译，避免刊物打乱实践内容信息流
+- 刊物目录：`/journal`；系列与年份归档：`/journal/[series]`、`/journal/[series]/[year]`
+- 知识库：`/glossary`，使用普通 Fumadocs 分类与搜索，不再使用 Flow diagram
+- 实验室：`/lab`，PEMM 位于 `/lab/pemm`
+- 关于页：`/about`；行为准则作为博客位于 `/articles/code-of-conduct`
+- 内容 schema：`src/content.config.ts`
+- 内容查询：`src/lib/content.ts`
+- Fumadocs source：`src/lib/source.ts`
+- SEO/Open Graph：`src/components/Seo.astro`
+- 分享图：`public/og/`
+- 静态搜索：`/api/search`
+- RSS：博客 `/rss/blog.xml`，刊物 `/rss/journal.xml`
+
 ## 加入社区
 在确保您初步了解社区以后，请参考如下步骤加入：
 1. 填写表单申请个人会员 https://www.wenjuan.com/s/UZBZJvwQyMS/

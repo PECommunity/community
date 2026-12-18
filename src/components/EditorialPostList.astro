@@ -1,0 +1,24 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { collectionMeta, formatDate, type BlogPost } from '@/lib/content';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+<div class="pe-brand pe-post-index">
+  {posts.map((post, index) => (
+    <a href={post.href} class="pe-post-index-item">
+      <span class="pe-post-index-number">{String(index + 1).padStart(2, '0')}</span>
+      <span class="pe-post-index-main">
+        <span class="pe-post-index-meta">{collectionMeta[post.collection].label} / {formatDate(post.date)}</span>
+        <strong>{post.title}</strong>
+        {post.description && <span class="pe-post-index-description">{post.description}</span>}
+      </span>
+      <ArrowUpRight className="pe-post-index-arrow" />
+    </a>
+  ))}
+</div>

@@ -1,0 +1,30 @@
+---
+import { ArrowUpRight } from 'lucide-react';
+import { collectionMeta, formatDate, type BlogPost } from '@/lib/content';
+
+interface Props {
+  post: BlogPost;
+  featured?: boolean;
+  index?: number;
+}
+
+const { post, featured = false, index = 0 } = Astro.props;
+const meta = collectionMeta[post.collection];
+---
+
+<article class:list={['pe-brand pe-post-card', featured && 'pe-post-card-featured']}>
+  <a href={post.href} class="pe-post-card-link" aria-label={`阅读：${post.title}`}></a>
+  <div class="pe-post-card-meta">
+    <span style={`color:${meta.color}`}>● {meta.label}</span>
+    <span>{String(index + 1).padStart(2, '0')}</span>
+  </div>
+  <h3>{post.title}</h3>
+  {post.description && <p class="pe-post-card-description">{post.description}</p>}
+  <div class="pe-post-card-footer">
+    <div>
+      <time datetime={post.date?.toISOString()}>{formatDate(post.date)}</time>
+      {post.authors.length > 0 && <span>{post.authors.join('、')}</span>}
+    </div>
+    <ArrowUpRight className="size-5" />
+  </div>
+</article>
